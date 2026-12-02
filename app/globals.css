@@ -1,0 +1,219 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Design tokens — lifted verbatim from the source design.
+   Everything downstream (utilities like `bg-bg-light`, `text-text-pale`)
+   is generated from this block, so this is the only place colours live.
+--------------------------------------------------------------------------- */
+@theme {
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  --color-primary: #5264ac;
+
+  --color-text-dark: #292d3a;
+  --color-text-medium: #535a6f;
+  --color-text-light: #70778b;
+  --color-text-muted: #969bac;
+  --color-text-pale: #969ea5;
+
+  --color-bg-light: #f7f8fb;
+  --color-bg-dark: #0c101a;
+  --color-bg-card: #eceef6;
+
+  --color-white: #f8f9fa;
+  --color-border: #e2e5f2;
+  --color-border-dark: #1a1f2e;
+
+  --color-dark-bg: #0c101a;
+  --color-dark-text: #bfc2cd;
+  --color-dark-text-light: #f8f9fa;
+  --color-dark-text-muted: #969ea5;
+  --color-dark-divider: #ffffff1a;
+
+  --color-link-hover: #969ea5;
+  --color-overlay: #00000080;
+}
+
+:root {
+  --background: #f7f8fb;
+  --foreground: #292d3a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Nav links roll their label up and swap in a duplicate from below. */
+.nav-link {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 2px;
+  text-decoration: none;
+}
+
+.nav-link > span {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-link > span::before {
+  content: attr(data-text);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  color: inherit;
+}
+
+.nav-link:hover > span {
+  animation: rollAndStraighten 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background-color: currentColor;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-link:hover::after {
+  width: 100%;
+}
+
+@keyframes rollAndStraighten {
+  0% {
+    transform: translateY(0) rotate(0);
+    color: var(--color-text-pale);
+  }
+  60% {
+    transform: translateY(-100%);
+    color: var(--color-text-pale);
+  }
+  100% {
+    transform: translateY(-100%) rotate(0);
+    color: var(--color-text-pale);
+  }
+}
+
+/* Project titles reveal an underline when their card is hovered. */
+.project-title-hover {
+  position: relative;
+  display: inline-block;
+  text-decoration: underline transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.group:hover .project-title-hover {
+  text-decoration-color: var(--color-white);
+}
+
+.elsewhere-link {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 2px;
+  color: var(--color-text-pale);
+  text-decoration: underline;
+  text-decoration-color: var(--color-text-pale);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.elsewhere-link > span {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.elsewhere-link > span::before {
+  content: attr(data-text);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  color: inherit;
+}
+
+.elsewhere-link:hover > span {
+  animation: rollAndStraighten 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scroll-triggered entrances, toggled by components/Reveal.tsx. */
+.reveal {
+  opacity: 0;
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-up {
+  transform: translateY(40px);
+}
+
+.reveal-scale {
+  transform: translateY(48px) scale(0.96);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Table rows cascade in once their table's Reveal fires. */
+.reveal .reveal-rows tbody tr {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--row, 0) * 70ms + 200ms);
+}
+
+.reveal.is-visible .reveal-rows tbody tr {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
