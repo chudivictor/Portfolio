@@ -7,7 +7,7 @@ import Testimonials, { type Testimonial } from "./Testimonials";
 export const EMAIL = "chudivictor9@gmail.com";
 export const CALL_URL = "#"; // TODO: your booking link (Google Meet / Cal.com)
 
-export const container = "mx-auto w-full max-w-[1920px] px-6 md:px-12 lg:px-[106px]";
+export const container = "mx-auto w-full max-w-[1920px] px-6 md:px-12 lg:px-20";
 
 // Shown on the landing page and the About page
 export const credentials = [
@@ -79,21 +79,42 @@ export function BookCallButton({ className = "" }: { className?: string }) {
   );
 }
 
-// Avatar + name. `dark` = white text (dark backgrounds or over a photo).
+// Header text sizes/colours follow the reference nav: 16px values, 14px light labels.
+const navTone = {
+  light: { name: "text-[#292d3a]", title: "text-[#5264ac]", label: "text-[#969bac]", value: "text-[#535a6f]" },
+  dark: { name: "text-white", title: "text-[#9aa6e0]", label: "text-white/45", value: "text-white/75" },
+};
+
+// Rolling nav link: text slides up to a copy of itself and an underline grows on hover
+function NavLink({ href, children, external }: { href: string; children: string; external?: boolean }) {
+  const inner = <span data-text={children}>{children}</span>;
+  return external || href.startsWith("http") || href === "#" ? (
+    <a href={href} className="nav-link" {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+      {inner}
+    </a>
+  ) : (
+    <Link href={href} className="nav-link">
+      {inner}
+    </Link>
+  );
+}
+
+// Avatar + name. `dark` = light text (dark backgrounds or over a photo).
 export function SiteBrand({ dark = false }: { dark?: boolean }) {
+  const t = navTone[dark ? "dark" : "light"];
   return (
-    <Link href="/" className={`flex items-center gap-4 ${dark ? "text-white" : ""}`}>
+    <Link href="/" className="flex items-center gap-3 transition-opacity hover:opacity-80 lg:gap-6">
       {/* Swap for your avatar: <Image src="/avatar.png" ... /> */}
       <div
-        className={`flex h-15 w-15 items-center justify-center overflow-hidden rounded-full border text-2xl ${
-          dark ? "border-white/15 bg-white/10" : "border-black/10 bg-white"
+        className={`flex size-12 items-center justify-center overflow-hidden rounded-full border text-xl ${
+          dark ? "border-white/40 bg-white/10" : "border-black bg-white"
         }`}
       >
         <span aria-hidden>🧑🏾‍🎨</span>
       </div>
-      <div className="leading-snug">
-        <p className="text-xl">Victor Chidiadi</p>
-        <p className={`mt-1 text-[17px] ${dark ? "text-white/70" : ""}`}>Product Designer</p>
+      <div className="flex flex-col gap-1">
+        <p className={`text-base leading-6 ${t.name}`}>Victor Chidiadi</p>
+        <p className={`text-sm font-light leading-5 ${t.title}`}>Product Designer</p>
       </div>
     </Link>
   );
@@ -101,41 +122,34 @@ export function SiteBrand({ dark = false }: { dark?: boolean }) {
 
 // Navigation / Status / Next step columns
 export function SiteNav({ dark = false, className = "" }: { dark?: boolean; className?: string }) {
-  // Labels sit in the main text colour; values are the softer grey
-  const value = dark ? "text-white/55" : "text-muted";
+  const t = navTone[dark ? "dark" : "light"];
+  const label = `text-sm font-light leading-5 ${t.label}`;
+  const value = `text-base leading-6 ${t.value}`;
   return (
-    <div className={`flex flex-wrap gap-10 md:gap-20 ${dark ? "text-white" : ""} ${className}`}>
-      <div>
-        <p className="text-[17px]">Navigation</p>
-        <p className={`mt-2 text-xl ${value}`}>
-          <Link href="/#work" className="hover:underline">
-            Work
-          </Link>
-          ,{" "}
-          <Link href="/services" className="hover:underline">
-            Services
-          </Link>
-          ,{" "}
-          <Link href="/about" className="hover:underline">
-            About
-          </Link>
+    <div className={`flex flex-wrap items-center gap-x-16 gap-y-6 ${className}`}>
+      <div className="flex flex-col gap-1">
+        <p className={label}>Navigation</p>
+        <p className={`flex gap-1 ${value}`}>
+          <NavLink href="/#work">Work,</NavLink>
+          <NavLink href="/services">Services,</NavLink>
+          <NavLink href="/about">About</NavLink>
         </p>
       </div>
-      <div>
-        <p className="text-[17px]">Status</p>
-        <p className={`mt-2 flex items-center gap-2.5 text-xl ${value}`}>
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-60" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
+      <div className="flex flex-col gap-1">
+        <p className={label}>Status</p>
+        <div className="flex items-center gap-2">
+          <span className="relative flex size-3">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+            <span className="relative inline-flex size-3 rounded-full bg-green-500" />
           </span>
-          Available
-        </p>
+          <p className={value}>Available</p>
+        </div>
       </div>
-      <div>
-        <p className="text-[17px]">Next step?</p>
-        <a href={CALL_URL} className={`mt-2 block text-xl hover:underline ${value}`}>
-          Book an intro call
-        </a>
+      <div className="flex flex-col gap-1">
+        <p className={label}>Next step?</p>
+        <p className={value}>
+          <NavLink href={CALL_URL} external>Book an intro call</NavLink>
+        </p>
       </div>
     </div>
   );
@@ -148,7 +162,7 @@ export function SiteHeader({
 }) {
   const dark = variant === "dark";
   return (
-    <header className="flex flex-col gap-8 pt-12 md:flex-row md:items-start md:justify-between">
+    <header className="flex flex-col gap-8 pt-9 md:flex-row md:items-center md:justify-between lg:pt-10">
       <SiteBrand dark={dark} />
       <SiteNav dark={dark} />
     </header>

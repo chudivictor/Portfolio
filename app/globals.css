@@ -56,3 +56,42 @@ body {
   color: var(--foreground);
   font-family: var(--font-inter), system-ui, sans-serif;
 }
+
+/* Header nav links: text rolls up to a copy of itself, underline grows */
+.nav-link {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 2px;
+}
+.nav-link > span {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nav-link > span::before {
+  content: attr(data-text);
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background-color: currentColor;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-link:hover > span,
+  .nav-link:focus-visible > span {
+    transform: translateY(-100%);
+  }
+}

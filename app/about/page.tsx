@@ -59,16 +59,16 @@ export default function About() {
           )}
           {/* Darken the top a touch so the name stays legible over the photo */}
           <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-black/40 to-transparent" />
-          <div className="absolute left-6 top-12 md:left-12 lg:left-16 xl:left-[100px]">
+          <div className="absolute left-6 top-9 lg:top-10 md:left-12 lg:left-20">
             <SiteBrand dark />
           </div>
         </div>
 
         {/* Text column */}
-        <div className="px-6 pb-32 md:px-12 lg:px-16 xl:px-[100px]">
-          <header className="flex pt-12 lg:justify-end">
+        <div className="px-6 pb-32 md:px-12 lg:px-20">
+          <header className="flex pt-9 lg:justify-end lg:pt-10">
             {/* One row on desktop: don't let the flex header squeeze the nav into columns */}
-            <SiteNav className="shrink-0 lg:flex-nowrap lg:gap-x-[clamp(32px,4vw,80px)]" />
+            <SiteNav className="shrink-0 lg:flex-nowrap lg:gap-x-[clamp(32px,3.4vw,64px)]" />
           </header>
 
           {/* Two lines: each line is kept whole, and the size scales with the column */}
